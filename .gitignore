@@ -1,0 +1,13 @@
+cmake-build-*/
+build/
+/dbms
+/go/dbms
+
+*.data
+*.tmp
+
+*.docx
+
+.idea/
+
+.DS_Store

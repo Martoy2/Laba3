@@ -7,6 +7,7 @@
 struct Args {
     std::string file;
     std::string query;
+    Format format = Format::Binary;
 };
 
 bool parseArgs(int argc, char* argv[], Args& args) {
@@ -16,6 +17,10 @@ bool parseArgs(int argc, char* argv[], Args& args) {
             args.file = argv[++i];
         } else if (arg == "--query" && i + 1 < argc) {
             args.query = argv[++i];
+        } else if (arg == "--format=bin") {
+            args.format = Format::Binary;
+        } else if (arg == "--format=txt") {
+            args.format = Format::Text;
         } else {
             return false;
         }
@@ -27,13 +32,13 @@ bool parseArgs(int argc, char* argv[], Args& args) {
 int main(int argc, char* argv[]) {
     Args args;
     if (!parseArgs(argc, argv, args)) {
-        std::cerr << "Usage: " << argv[0] << " --file <path> --query '<command>'" << std::endl;
+        std::cerr << "Usage: " << argv[0] << " --file <path> --query '<command>' [--format=bin|txt]" << std::endl;
         return 1;
     }
 
     Storage storage;
     try {
-        storage.load(args.file);
+        storage.load(args.file, args.format);
     } catch (const std::exception& e) {
         std::cerr << "error: cannot load " << args.file << ": " << e.what() << std::endl;
         return 1;
@@ -44,7 +49,7 @@ int main(int argc, char* argv[]) {
         bool changed = false;
         std::string result = execute(storage, tokens, changed);
         if (changed) {
-            storage.save(args.file);
+            storage.save(args.file, args.format);
         }
         std::cout << "-> " << result << std::endl;
     } catch (const std::exception& e) {

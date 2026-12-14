@@ -1,0 +1,243 @@
+classDiagram
+    direction TB
+
+    class Storage {
+        -head: Entry
+        -tail: Entry
+        -sz: size_t
+        +Storage()
+        +~Storage()
+        +find(name: string) Container
+        +add(name: string, container: Container)
+        +remove(name: string)
+        +size() size_t
+        +clear()
+        +load(path: string, format: Format)
+        +save(path: string, format: Format)
+        +create(type: char)$ Container
+        -loadText(file: istream)
+        -saveText(file: ostream)
+        -loadBin(file: istream)
+        -saveBin(file: ostream)
+    }
+
+    class Format {
+        <<enumeration>>
+        Binary
+        Text
+    }
+
+    class Container {
+        <<abstract>>
+        +~Container()
+        +type()* char
+        +serialize()* string
+        +deserialize(line: string)*
+        +print(os: ostream)*
+    }
+
+    class Array {
+        -data: string[]
+        -sz: size_t
+        -cap: size_t
+        +Array()
+        +Array(n: size_t, value: string)
+        +Array(other: Array)
+        +~Array()
+        +pushBack(value: string)
+        +insert(index: size_t, value: string)
+        +get(index: size_t) string
+        +set(index: size_t, value: string)
+        +remove(index: size_t)
+        +size() size_t
+        -reserve(newCap: size_t)
+        -checkIndex(index: size_t)
+    }
+
+    class ForwardList {
+        -head: Node
+        -tail: Node
+        -sz: size_t
+        +ForwardList()
+        +ForwardList(other: ForwardList)
+        +~ForwardList()
+        +pushFront(value: string)
+        +pushBack(value: string)
+        +insertBefore(target: string, value: string)
+        +insertAfter(target: string, value: string)
+        +popFront()
+        +popBack()
+        +removeBefore(target: string)
+        +removeAfter(target: string)
+        +removeValue(value: string)
+        +front() string
+        +back() string
+        +find(value: string) bool
+        +size() size_t
+        +empty() bool
+        +clear()
+        +printReverse(os: ostream)
+        -findNode(value: string) Node
+    }
+
+    class DoublyList {
+        -head: DNode
+        -tail: DNode
+        -sz: size_t
+        +DoublyList()
+        +DoublyList(other: DoublyList)
+        +~DoublyList()
+        +pushFront(value: string)
+        +pushBack(value: string)
+        +insertBefore(target: string, value: string)
+        +insertAfter(target: string, value: string)
+        +popFront()
+        +popBack()
+        +removeBefore(target: string)
+        +removeAfter(target: string)
+        +removeValue(value: string)
+        +front() string
+        +back() string
+        +find(value: string) bool
+        +size() size_t
+        +empty() bool
+        +clear()
+        +printReverse(os: ostream)
+        -findNode(value: string) DNode
+        -unlink(node: DNode)
+    }
+
+    class Stack {
+        -list: ForwardList
+        +push(value: string)
+        +pop() string
+        +top() string
+        +size() size_t
+        +empty() bool
+        +clear()
+    }
+
+    class Queue {
+        -list: ForwardList
+        +push(value: string)
+        +pop() string
+        +front() string
+        +size() size_t
+        +empty() bool
+        +clear()
+    }
+
+    class AVLTree {
+        -root: TreeNode
+        -sz: size_t
+        +AVLTree()
+        +AVLTree(other: AVLTree)
+        +~AVLTree()
+        +insert(value: string) bool
+        +remove(value: string) bool
+        +find(value: string) bool
+        +size() size_t
+        +empty() bool
+        +height() int
+        +clear()
+        +printInorder(os: ostream)
+        +printPreorder(os: ostream)
+        +printPostorder(os: ostream)
+        +printLevelOrder(os: ostream)
+        -compare(a: string, b: string)$ int
+        -rotateLeft(node: TreeNode)$ TreeNode
+        -rotateRight(node: TreeNode)$ TreeNode
+        -rebalance(node: TreeNode)$ TreeNode
+    }
+
+    class HashSet {
+        -buckets: ForwardList[]
+        -bucketCount: size_t
+        -sz: size_t
+        +HashSet()
+        +HashSet(other: HashSet)
+        +~HashSet()
+        +add(value: string) bool
+        +remove(value: string) bool
+        +contains(value: string) bool
+        +size() size_t
+        +empty() bool
+        +clear()
+        -hash(value: string)$ size_t
+        -bucketOf(value: string) size_t
+        -rehash(newCount: size_t)
+    }
+
+    class HashTable~V~ {
+        -cells: Cell[]
+        -probing: Probing
+        -maxLoad: double
+        -cap: size_t
+        -sz: size_t
+        -used: size_t
+        -probeCount: size_t
+        +HashTable(probing: Probing, capacity: size_t, maxLoad: double)
+        +~HashTable()
+        +insert(key: string, value: V) bool
+        +find(key: string) V
+        +remove(key: string) bool
+        +size() size_t
+        +capacity() size_t
+        +loadFactor() double
+        +probes() size_t
+        +resetProbes()
+        -hash1(key: string)$ size_t
+        -hash2(key: string)$ size_t
+        -nextPrime(n: size_t)$ size_t
+        -locate(key: string, found: bool) size_t
+        -resize(newCapacity: size_t)
+    }
+
+    class Probing {
+        <<enumeration>>
+        Linear
+        Double
+    }
+
+    class Node {
+        <<struct>>
+        +value: string
+        +next: Node
+    }
+
+    class DNode {
+        <<struct>>
+        +value: string
+        +prev: DNode
+        +next: DNode
+    }
+
+    class TreeNode {
+        <<struct>>
+        +value: string
+        +left: TreeNode
+        +right: TreeNode
+        +height: int
+    }
+
+    Storage "1" o-- "0..*" Container : хранит
+    Storage ..> Format
+
+    Container <|-- Array
+    Container <|-- ForwardList
+    Container <|-- DoublyList
+    Container <|-- Stack
+    Container <|-- Queue
+    Container <|-- AVLTree
+    Container <|-- HashSet
+
+    Stack "1" *-- "1" ForwardList
+    Queue "1" *-- "1" ForwardList
+    HashSet "1" *-- "8..*" ForwardList : корзины
+
+    ForwardList "1" *-- "0..*" Node
+    DoublyList "1" *-- "0..*" DNode
+    AVLTree "1" *-- "0..*" TreeNode
+
+    HashTable "1" --> "1" Probing
+    AVLTree ..> Array : «use»

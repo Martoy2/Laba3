@@ -4,6 +4,8 @@
 #include <string>
 #include "../structures/container.h"
 
+enum class Format { Binary, Text };
+
 class Storage {
 public:
     Storage();
@@ -20,10 +22,16 @@ public:
     std::size_t size() const;
     void clear();
 
-    void load(const std::string& path);
-    void save(const std::string& path) const;
+    void load(const std::string& path, Format format = Format::Binary);
+    void save(const std::string& path, Format format = Format::Binary) const;
 
     static Container* create(char type);
+
+private:
+    void loadText(std::istream& file);
+    void saveText(std::ostream& file) const;
+    void loadBin(std::istream& file);
+    void saveBin(std::ostream& file) const;
 
 private:
     struct Entry {

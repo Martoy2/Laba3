@@ -9,6 +9,7 @@
 #include "../structures/stack.h"
 #include "../structures/queue.h"
 #include "../structures/avl_tree.h"
+#include "../structures/binary.h"
 
 Storage::Storage() : head(nullptr), tail(nullptr), sz(0) {}
 
@@ -93,14 +94,47 @@ Container* Storage::create(char type) {
     }
 }
 
-void Storage::load(const std::string& path) {
+void Storage::load(const std::string& path, Format format) {
     clear();
 
-    std::ifstream file(path);
+    std::ifstream file(path, std::ios::binary);
     if (!file.is_open()) {
         return;
     }
 
+    if (format == Format::Binary) {
+        loadBin(file);
+    } else {
+        loadText(file);
+    }
+}
+
+void Storage::save(const std::string& path, Format format) const {
+    std::string tmpPath = path + ".tmp";
+    {
+        std::ofstream file(tmpPath, std::ios::binary);
+        if (!file.is_open()) {
+            throw std::runtime_error("Storage: cannot open " + tmpPath);
+        }
+
+        if (format == Format::Binary) {
+            saveBin(file);
+        } else {
+            saveText(file);
+        }
+
+        if (!file) {
+            throw std::runtime_error("Storage: cannot write " + tmpPath);
+        }
+    }
+
+    if (std::rename(tmpPath.c_str(), path.c_str()) != 0) {
+        std::remove(tmpPath.c_str());
+        throw std::runtime_error("Storage: cannot replace " + path);
+    }
+}
+
+void Storage::loadText(std::istream& file) {
     std::string line;
     std::size_t lineNumber = 0;
     while (std::getline(file, line)) {
@@ -128,30 +162,46 @@ void Storage::load(const std::string& path) {
     }
 }
 
-void Storage::save(const std::string& path) const {
-    std::string tmpPath = path + ".tmp";
-    {
-        std::ofstream file(tmpPath);
-        if (!file.is_open()) {
-            throw std::runtime_error("Storage: cannot open " + tmpPath);
+void Storage::saveText(std::ostream& file) const {
+    for (Entry* cur = head; cur != nullptr; cur = cur->next) {
+        file << cur->container->type() << ' ' << cur->name;
+        std::string data = cur->container->serialize();
+        if (!data.empty()) {
+            file << ' ' << data;
         }
+        file << '\n';
+    }
+}
 
-        for (Entry* cur = head; cur != nullptr; cur = cur->next) {
-            file << cur->container->type() << ' ' << cur->name;
-            std::string data = cur->container->serialize();
-            if (!data.empty()) {
-                file << ' ' << data;
-            }
-            file << '\n';
-        }
-
-        if (!file) {
-            throw std::runtime_error("Storage: cannot write " + tmpPath);
-        }
+void Storage::loadBin(std::istream& file) {
+    if (file.peek() == EOF) {
+        return;
     }
 
-    if (std::rename(tmpPath.c_str(), path.c_str()) != 0) {
-        std::remove(tmpPath.c_str());
-        throw std::runtime_error("Storage: cannot replace " + path);
+    std::uint32_t count = readNumber(file);
+    for (std::uint32_t i = 0; i < count; ++i) {
+        std::uint32_t length = readNumber(file);
+        std::string name(length, '\0');
+        file.read(name.data(), length);
+        if (static_cast<std::uint32_t>(file.gcount()) != length) {
+            throw std::runtime_error("Storage: unexpected end of file");
+        }
+
+        int type = file.peek();
+        Container* container = type == EOF ? nullptr : create(static_cast<char>(type));
+        if (container == nullptr) {
+            throw std::runtime_error("Storage: unknown type of " + name);
+        }
+        add(name, container);
+        loadBinary(file, *container);
+    }
+}
+
+void Storage::saveBin(std::ostream& file) const {
+    writeNumber(file, static_cast<std::uint32_t>(sz));
+    for (Entry* cur = head; cur != nullptr; cur = cur->next) {
+        writeNumber(file, static_cast<std::uint32_t>(cur->name.size()));
+        file << cur->name;
+        saveBinary(file, *cur->container);
     }
 }

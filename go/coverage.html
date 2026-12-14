@@ -1,0 +1,1868 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>structures: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">dbms/structures/array.go (100.0%)</option>
+				
+				<option value="file1">dbms/structures/avl_tree.go (100.0%)</option>
+				
+				<option value="file2">dbms/structures/binary.go (100.0%)</option>
+				
+				<option value="file3">dbms/structures/doubly_list.go (100.0%)</option>
+				
+				<option value="file4">dbms/structures/forward_list.go (97.8%)</option>
+				
+				<option value="file5">dbms/structures/hash_set.go (100.0%)</option>
+				
+				<option value="file6">dbms/structures/hash_table.go (100.0%)</option>
+				
+				<option value="file7">dbms/structures/queue.go (100.0%)</option>
+				
+				<option value="file8">dbms/structures/serialization.go (100.0%)</option>
+				
+				<option value="file9">dbms/structures/stack.go (100.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package structures
+
+import (
+        "errors"
+        "strings"
+)
+
+var errIndex = errors.New("Array: index out of range")
+
+// Array — динамический массив. data — выделенная память (её длина = ёмкость), sz — сколько элементов занято.
+type Array struct {
+        data []string
+        sz   int
+}
+
+func NewArray(values ...string) *Array <span class="cov8" title="1">{
+        a := &amp;Array{}
+        a.reserve(len(values))
+        for _, value := range values </span><span class="cov8" title="1">{
+                a.data[a.sz] = value
+                a.sz++
+        }</span>
+        <span class="cov8" title="1">return a</span>
+}
+
+func NewArrayN(n int, value string) *Array <span class="cov8" title="1">{
+        a := &amp;Array{}
+        a.reserve(n)
+        for i := 0; i &lt; n; i++ </span><span class="cov8" title="1">{
+                a.data[i] = value
+        }</span>
+        <span class="cov8" title="1">a.sz = n
+        return a</span>
+}
+
+func (a *Array) reserve(newCap int) <span class="cov8" title="1">{ // O(n) - перенос всех элементов
+        if newCap &lt;= len(a.data) </span><span class="cov8" title="1">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">newData := make([]string, newCap)
+        for i := 0; i &lt; a.sz; i++ </span><span class="cov8" title="1">{
+                newData[i] = a.data[i]
+        }</span>
+        <span class="cov8" title="1">a.data = newData</span>
+}
+
+func (a *Array) grow() <span class="cov8" title="1">{ // O(1) амортиз., O(n) при расширении
+        if a.sz &lt; len(a.data) </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">if len(a.data) == 0 </span><span class="cov8" title="1">{
+                a.reserve(4)
+        }</span> else<span class="cov8" title="1"> {
+                a.reserve(len(a.data) * 2)
+        }</span>
+}
+
+func (a *Array) checkIndex(index int) error <span class="cov8" title="1">{ // O(1)
+        if index &lt; 0 || index &gt;= a.sz </span><span class="cov8" title="1">{
+                return errIndex
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (a *Array) PushBack(value string) <span class="cov8" title="1">{ // O(1) амортиз., O(n) при расширении
+        a.grow()
+        a.data[a.sz] = value
+        a.sz++
+}</span>
+
+func (a *Array) Insert(index int, value string) error <span class="cov8" title="1">{ // O(n) - сдвиг вправо
+        if index &lt; 0 || index &gt; a.sz </span><span class="cov8" title="1">{
+                return errIndex
+        }</span>
+
+        <span class="cov8" title="1">a.grow()
+        for i := a.sz; i &gt; index; i-- </span><span class="cov8" title="1">{
+                a.data[i] = a.data[i-1]
+        }</span>
+        <span class="cov8" title="1">a.data[index] = value
+        a.sz++
+        return nil</span>
+}
+
+func (a *Array) Get(index int) (string, error) <span class="cov8" title="1">{ // O(1)
+        if err := a.checkIndex(index); err != nil </span><span class="cov8" title="1">{
+                return "", err
+        }</span>
+
+        <span class="cov8" title="1">return a.data[index], nil</span>
+}
+
+func (a *Array) Remove(index int) error <span class="cov8" title="1">{ // O(n) - сдвиг влево
+        if err := a.checkIndex(index); err != nil </span><span class="cov8" title="1">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">for i := index; i+1 &lt; a.sz; i++ </span><span class="cov8" title="1">{
+                a.data[i] = a.data[i+1]
+        }</span>
+        <span class="cov8" title="1">a.sz--
+        a.data[a.sz] = ""
+        return nil</span>
+}
+
+func (a *Array) Set(index int, value string) error <span class="cov8" title="1">{ // O(1)
+        if err := a.checkIndex(index); err != nil </span><span class="cov8" title="1">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">a.data[index] = value
+        return nil</span>
+}
+
+func (a *Array) Size() int <span class="cov8" title="1">{ // O(1)
+        return a.sz
+}</span>
+
+func (a *Array) Cap() int <span class="cov8" title="1">{ // O(1)
+        return len(a.data)
+}</span>
+
+func (a *Array) Clear() <span class="cov8" title="1">{ // O(n)
+        for i := 0; i &lt; a.sz; i++ </span><span class="cov8" title="1">{
+                a.data[i] = ""
+        }</span>
+        <span class="cov8" title="1">a.sz = 0</span>
+}
+
+func (a *Array) Type() byte <span class="cov8" title="1">{
+        return 'M'
+}</span>
+
+func (a *Array) Serialize() string <span class="cov8" title="1">{ // O(n)
+        var b strings.Builder
+        for i := 0; i &lt; a.sz; i++ </span><span class="cov8" title="1">{
+                if i &gt; 0 </span><span class="cov8" title="1">{
+                        b.WriteByte(' ')
+                }</span>
+                <span class="cov8" title="1">b.WriteString(EscapeValue(a.data[i]))</span>
+        }
+        <span class="cov8" title="1">return b.String()</span>
+}
+
+func (a *Array) Deserialize(line string) <span class="cov8" title="1">{ // O(n)
+        a.Clear()
+        for _, token := range SplitFields(line) </span><span class="cov8" title="1">{
+                a.PushBack(UnescapeValue(token))
+        }</span>
+}
+
+func (a *Array) String() string <span class="cov8" title="1">{ // O(n)
+        var b strings.Builder
+        b.WriteByte('[')
+        for i := 0; i &lt; a.sz; i++ </span><span class="cov8" title="1">{
+                if i &gt; 0 </span><span class="cov8" title="1">{
+                        b.WriteString(", ")
+                }</span>
+                <span class="cov8" title="1">b.WriteString(a.data[i])</span>
+        }
+        <span class="cov8" title="1">b.WriteByte(']')
+        return b.String()</span>
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package structures
+
+import "strings"
+
+// AVLTree — сбалансированное дерево поиска: высоты поддеревьев отличаются не больше чем на 1.
+type AVLTree struct {
+        root *TreeNode
+        sz   int
+}
+
+func NewAVLTree(values ...string) *AVLTree <span class="cov8" title="1">{
+        t := &amp;AVLTree{}
+        for _, value := range values </span><span class="cov8" title="1">{
+                t.Insert(value)
+        }</span>
+        <span class="cov8" title="1">return t</span>
+}
+
+func isNumber(text string) bool <span class="cov8" title="1">{
+        start := 0
+        if text != "" &amp;&amp; text[0] == '-' </span><span class="cov8" title="1">{
+                start = 1
+        }</span>
+        <span class="cov8" title="1">if start == len(text) </span><span class="cov8" title="1">{
+                return false
+        }</span>
+
+        <span class="cov8" title="1">for i := start; i &lt; len(text); i++ </span><span class="cov8" title="1">{
+                if text[i] &lt; '0' || text[i] &gt; '9' </span><span class="cov8" title="1">{
+                        return false
+                }</span>
+        }
+        <span class="cov8" title="1">return true</span>
+}
+
+// trimZeros убирает ведущие нули, но оставляет хотя бы одну цифру.
+func trimZeros(digits string) string <span class="cov8" title="1">{
+        i := 0
+        for i &lt; len(digits)-1 &amp;&amp; digits[i] == '0' </span><span class="cov8" title="1">{
+                i++
+        }</span>
+        <span class="cov8" title="1">return digits[i:]</span>
+}
+
+func compareNumbers(a, b string) int <span class="cov8" title="1">{
+        negativeA := a[0] == '-'
+        negativeB := b[0] == '-'
+        digitsA := a
+        if negativeA </span><span class="cov8" title="1">{
+                digitsA = a[1:]
+        }</span>
+        <span class="cov8" title="1">digitsB := b
+        if negativeB </span><span class="cov8" title="1">{
+                digitsB = b[1:]
+        }</span>
+
+        <span class="cov8" title="1">digitsA = trimZeros(digitsA)
+        digitsB = trimZeros(digitsB)
+
+        if digitsA == "0" </span><span class="cov8" title="1">{
+                negativeA = false
+        }</span>
+        <span class="cov8" title="1">if digitsB == "0" </span><span class="cov8" title="1">{
+                negativeB = false
+        }</span>
+
+        <span class="cov8" title="1">if negativeA != negativeB </span><span class="cov8" title="1">{
+                if negativeA </span><span class="cov8" title="1">{
+                        return -1
+                }</span>
+                <span class="cov8" title="1">return 1</span>
+        }
+
+        <span class="cov8" title="1">result := 0
+        if len(digitsA) != len(digitsB) </span><span class="cov8" title="1">{
+                if len(digitsA) &lt; len(digitsB) </span><span class="cov8" title="1">{
+                        result = -1
+                }</span> else<span class="cov8" title="1"> {
+                        result = 1
+                }</span>
+        } else<span class="cov8" title="1"> {
+                result = strings.Compare(digitsA, digitsB)
+        }</span>
+
+        <span class="cov8" title="1">if negativeA </span><span class="cov8" title="1">{
+                return -result
+        }</span>
+        <span class="cov8" title="1">return result</span>
+}
+
+func compare(a, b string) int <span class="cov8" title="1">{ // O(длины строки)
+        numberA := isNumber(a)
+        numberB := isNumber(b)
+
+        if numberA &amp;&amp; numberB </span><span class="cov8" title="1">{
+                result := compareNumbers(a, b)
+                if result != 0 </span><span class="cov8" title="1">{
+                        return result
+                }</span>
+        } else<span class="cov8" title="1"> if numberA != numberB </span><span class="cov8" title="1">{
+                if numberA </span><span class="cov8" title="1">{
+                        return -1
+                }</span>
+                <span class="cov8" title="1">return 1</span>
+        }
+
+        <span class="cov8" title="1">return strings.Compare(a, b)</span>
+}
+
+func heightOf(node *TreeNode) int <span class="cov8" title="1">{ // O(1)
+        if node == nil </span><span class="cov8" title="1">{
+                return 0
+        }</span>
+        <span class="cov8" title="1">return node.Height</span>
+}
+
+func balanceOf(node *TreeNode) int <span class="cov8" title="1">{ // O(1)
+        return heightOf(node.Left) - heightOf(node.Right)
+}</span>
+
+func updateHeight(node *TreeNode) <span class="cov8" title="1">{ // O(1)
+        node.Height = 1 + max(heightOf(node.Left), heightOf(node.Right))
+}</span>
+
+func rotateLeft(node *TreeNode) *TreeNode <span class="cov8" title="1">{ // O(1)
+        right := node.Right
+        node.Right = right.Left
+        right.Left = node
+        updateHeight(node)
+        updateHeight(right)
+        return right
+}</span>
+
+func rotateRight(node *TreeNode) *TreeNode <span class="cov8" title="1">{ // O(1)
+        left := node.Left
+        node.Left = left.Right
+        left.Right = node
+        updateHeight(node)
+        updateHeight(left)
+        return left
+}</span>
+
+func rebalance(node *TreeNode) *TreeNode <span class="cov8" title="1">{ // O(1) - максимум 2 поворота
+        updateHeight(node)
+        balance := balanceOf(node)
+
+        if balance &gt; 1 </span><span class="cov8" title="1">{
+                if balanceOf(node.Left) &lt; 0 </span><span class="cov8" title="1">{
+                        node.Left = rotateLeft(node.Left)
+                }</span>
+                <span class="cov8" title="1">return rotateRight(node)</span>
+        }
+
+        <span class="cov8" title="1">if balance &lt; -1 </span><span class="cov8" title="1">{
+                if balanceOf(node.Right) &gt; 0 </span><span class="cov8" title="1">{
+                        node.Right = rotateRight(node.Right)
+                }</span>
+                <span class="cov8" title="1">return rotateLeft(node)</span>
+        }
+
+        <span class="cov8" title="1">return node</span>
+}
+
+func insertNode(node *TreeNode, value string, inserted *bool) *TreeNode <span class="cov8" title="1">{ // O(log n)
+        if node == nil </span><span class="cov8" title="1">{
+                *inserted = true
+                return &amp;TreeNode{Value: value, Height: 1}
+        }</span>
+
+        <span class="cov8" title="1">cmp := compare(value, node.Value)
+        if cmp &lt; 0 </span><span class="cov8" title="1">{
+                node.Left = insertNode(node.Left, value, inserted)
+        }</span> else<span class="cov8" title="1"> if cmp &gt; 0 </span><span class="cov8" title="1">{
+                node.Right = insertNode(node.Right, value, inserted)
+        }</span> else<span class="cov8" title="1"> {
+                return node
+        }</span>
+
+        <span class="cov8" title="1">return rebalance(node)</span>
+}
+
+func removeNode(node *TreeNode, value string, removed *bool) *TreeNode <span class="cov8" title="1">{ // O(log n)
+        if node == nil </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+
+        <span class="cov8" title="1">cmp := compare(value, node.Value)
+        if cmp &lt; 0 </span><span class="cov8" title="1">{
+                node.Left = removeNode(node.Left, value, removed)
+        }</span> else<span class="cov8" title="1"> if cmp &gt; 0 </span><span class="cov8" title="1">{
+                node.Right = removeNode(node.Right, value, removed)
+        }</span> else<span class="cov8" title="1"> {
+                *removed = true
+
+                if node.Left == nil </span><span class="cov8" title="1">{
+                        return node.Right
+                }</span>
+                <span class="cov8" title="1">if node.Right == nil </span><span class="cov8" title="1">{
+                        return node.Left
+                }</span>
+
+                <span class="cov8" title="1">successor := node.Right
+                for successor.Left != nil </span><span class="cov8" title="1">{
+                        successor = successor.Left
+                }</span>
+
+                <span class="cov8" title="1">successorValue := successor.Value
+                successorRemoved := false
+                node.Right = removeNode(node.Right, successorValue, &amp;successorRemoved)
+                node.Value = successorValue</span>
+        }
+
+        <span class="cov8" title="1">return rebalance(node)</span>
+}
+
+func copyNode(node *TreeNode) *TreeNode <span class="cov8" title="1">{
+        if node == nil </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+        <span class="cov8" title="1">return &amp;TreeNode{Value: node.Value, Left: copyNode(node.Left), Right: copyNode(node.Right), Height: node.Height}</span>
+}
+
+func (t *AVLTree) Insert(value string) bool <span class="cov8" title="1">{ // O(log n)
+        inserted := false
+        t.root = insertNode(t.root, value, &amp;inserted)
+        if inserted </span><span class="cov8" title="1">{
+                t.sz++
+        }</span>
+        <span class="cov8" title="1">return inserted</span>
+}
+
+func (t *AVLTree) Remove(value string) bool <span class="cov8" title="1">{ // O(log n)
+        removed := false
+        t.root = removeNode(t.root, value, &amp;removed)
+        if removed </span><span class="cov8" title="1">{
+                t.sz--
+        }</span>
+        <span class="cov8" title="1">return removed</span>
+}
+
+func (t *AVLTree) Find(value string) bool <span class="cov8" title="1">{ // O(log n)
+        cur := t.root
+        for cur != nil </span><span class="cov8" title="1">{
+                cmp := compare(value, cur.Value)
+                if cmp == 0 </span><span class="cov8" title="1">{
+                        return true
+                }</span>
+                <span class="cov8" title="1">if cmp &lt; 0 </span><span class="cov8" title="1">{
+                        cur = cur.Left
+                }</span> else<span class="cov8" title="1"> {
+                        cur = cur.Right
+                }</span>
+        }
+        <span class="cov8" title="1">return false</span>
+}
+
+// Copy — аналог конструктора копирования из C++.
+func (t *AVLTree) Copy() *AVLTree <span class="cov8" title="1">{ // O(n)
+        return &amp;AVLTree{root: copyNode(t.root), sz: t.sz}
+}</span>
+
+func (t *AVLTree) Size() int <span class="cov8" title="1">{ // O(1)
+        return t.sz
+}</span>
+
+func (t *AVLTree) Empty() bool <span class="cov8" title="1">{ // O(1)
+        return t.sz == 0
+}</span>
+
+func (t *AVLTree) Height() int <span class="cov8" title="1">{ // O(1)
+        return heightOf(t.root)
+}</span>
+
+func (t *AVLTree) Clear() <span class="cov8" title="1">{ // O(1) - узлы соберёт сборщик мусора
+        t.root = nil
+        t.sz = 0
+}</span>
+
+func write(b *strings.Builder, value string, first *bool) <span class="cov8" title="1">{
+        if !*first </span><span class="cov8" title="1">{
+                b.WriteString(", ")
+        }</span>
+        <span class="cov8" title="1">b.WriteString(value)
+        *first = false</span>
+}
+
+func inorder(b *strings.Builder, node *TreeNode, first *bool) <span class="cov8" title="1">{ // O(n)
+        if node == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">inorder(b, node.Left, first)
+        write(b, node.Value, first)
+        inorder(b, node.Right, first)</span>
+}
+
+func preorder(b *strings.Builder, node *TreeNode, first *bool) <span class="cov8" title="1">{ // O(n)
+        if node == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">write(b, node.Value, first)
+        preorder(b, node.Left, first)
+        preorder(b, node.Right, first)</span>
+}
+
+func postorder(b *strings.Builder, node *TreeNode, first *bool) <span class="cov8" title="1">{ // O(n)
+        if node == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">postorder(b, node.Left, first)
+        postorder(b, node.Right, first)
+        write(b, node.Value, first)</span>
+}
+
+func (t *AVLTree) InorderString() string <span class="cov8" title="1">{ // O(n)
+        var b strings.Builder
+        first := true
+        b.WriteByte('[')
+        inorder(&amp;b, t.root, &amp;first)
+        b.WriteByte(']')
+        return b.String()
+}</span>
+
+func (t *AVLTree) PreorderString() string <span class="cov8" title="1">{ // O(n)
+        var b strings.Builder
+        first := true
+        b.WriteByte('[')
+        preorder(&amp;b, t.root, &amp;first)
+        b.WriteByte(']')
+        return b.String()
+}</span>
+
+func (t *AVLTree) PostorderString() string <span class="cov8" title="1">{ // O(n)
+        var b strings.Builder
+        first := true
+        b.WriteByte('[')
+        postorder(&amp;b, t.root, &amp;first)
+        b.WriteByte(']')
+        return b.String()
+}</span>
+
+func (t *AVLTree) LevelOrderString() string <span class="cov8" title="1">{ // O(n), очередь до n узлов
+        var b strings.Builder
+        b.WriteByte('[')
+        if t.root != nil </span><span class="cov8" title="1">{
+                queue := []*TreeNode{t.root}
+                for head := 0; head &lt; len(queue); head++ </span><span class="cov8" title="1">{
+                        node := queue[head]
+                        if head &gt; 0 </span><span class="cov8" title="1">{
+                                b.WriteString(", ")
+                        }</span>
+                        <span class="cov8" title="1">b.WriteString(node.Value)
+                        if node.Left != nil </span><span class="cov8" title="1">{
+                                queue = append(queue, node.Left)
+                        }</span>
+                        <span class="cov8" title="1">if node.Right != nil </span><span class="cov8" title="1">{
+                                queue = append(queue, node.Right)
+                        }</span>
+                }
+        }
+        <span class="cov8" title="1">b.WriteByte(']')
+        return b.String()</span>
+}
+
+func (t *AVLTree) Type() byte <span class="cov8" title="1">{
+        return 'T'
+}</span>
+
+func serializePreorder(b *strings.Builder, node *TreeNode) <span class="cov8" title="1">{ // O(n)
+        if node == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">if b.Len() &gt; 0 </span><span class="cov8" title="1">{
+                b.WriteByte(' ')
+        }</span>
+        <span class="cov8" title="1">b.WriteString(EscapeValue(node.Value))
+        serializePreorder(b, node.Left)
+        serializePreorder(b, node.Right)</span>
+}
+
+func (t *AVLTree) Serialize() string <span class="cov8" title="1">{ // O(n)
+        var b strings.Builder
+        serializePreorder(&amp;b, t.root)
+        return b.String()
+}</span>
+
+func buildPreorder(values []string, index *int, lower, upper *string) *TreeNode <span class="cov8" title="1">{ // O(n)
+        if *index &gt;= len(values) </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+
+        <span class="cov8" title="1">value := values[*index]
+        if (lower != nil &amp;&amp; compare(value, *lower) &lt;= 0) ||
+                (upper != nil &amp;&amp; compare(value, *upper) &gt;= 0) </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+
+        <span class="cov8" title="1">node := &amp;TreeNode{Value: value, Height: 1}
+        *index++
+        node.Left = buildPreorder(values, index, lower, &amp;node.Value)
+        node.Right = buildPreorder(values, index, &amp;node.Value, upper)
+        return node</span>
+}
+
+func fixHeights(node *TreeNode) int <span class="cov8" title="1">{ // O(n)
+        if node == nil </span><span class="cov8" title="1">{
+                return 0
+        }</span>
+
+        <span class="cov8" title="1">left := fixHeights(node.Left)
+        right := fixHeights(node.Right)
+        if left &lt; 0 || right &lt; 0 || left-right &gt; 1 || right-left &gt; 1 </span><span class="cov8" title="1">{
+                return -1
+        }</span>
+
+        <span class="cov8" title="1">node.Height = 1 + max(left, right)
+        return node.Height</span>
+}
+
+func (t *AVLTree) Deserialize(line string) <span class="cov8" title="1">{ // O(n), при битом файле O(n log n)
+        t.Clear()
+
+        var values []string
+        for _, token := range SplitFields(line) </span><span class="cov8" title="1">{
+                values = append(values, UnescapeValue(token))
+        }</span>
+
+        <span class="cov8" title="1">index := 0
+        t.root = buildPreorder(values, &amp;index, nil, nil)
+        t.sz = index
+
+        if index != len(values) || fixHeights(t.root) &lt; 0 </span><span class="cov8" title="1">{
+                t.Clear()
+                for _, value := range values </span><span class="cov8" title="1">{
+                        t.Insert(value)
+                }</span>
+        }
+}
+
+func (t *AVLTree) String() string <span class="cov8" title="1">{ // O(n)
+        return t.InorderString()
+}</span>
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package structures
+
+import (
+        "encoding/binary"
+        "errors"
+        "io"
+        "strings"
+)
+
+var (
+        errBinaryType = errors.New("Binary: wrong container type")
+        errBinaryEOF  = errors.New("Binary: unexpected end of file")
+)
+
+// Бинарный формат:
+// [тип: 1 байт] [кол-во элементов: 4 байта] затем для каждого элемента [длина: 4 байта] [байты строки]
+// Числа пишутся little-endian (младший байт первым).
+
+func SaveBinary(w io.Writer, c Container) error <span class="cov8" title="1">{ // O(n)
+        // элементы берём из текстовой сериализации: токены через пробел
+        tokens := SplitFields(c.Serialize())
+
+        data := []byte{c.Type()}
+        data = binary.LittleEndian.AppendUint32(data, uint32(len(tokens)))
+        for _, token := range tokens </span><span class="cov8" title="1">{
+                value := UnescapeValue(token)
+                data = binary.LittleEndian.AppendUint32(data, uint32(len(value)))
+                data = append(data, value...)
+        }</span>
+
+        <span class="cov8" title="1">_, err := w.Write(data)
+        return err</span>
+}
+
+func readNumber(r io.Reader) (uint32, error) <span class="cov8" title="1">{ // O(1)
+        var buf [4]byte
+        if _, err := io.ReadFull(r, buf[:]); err != nil </span><span class="cov8" title="1">{
+                return 0, errBinaryEOF
+        }</span>
+        <span class="cov8" title="1">return binary.LittleEndian.Uint32(buf[:]), nil</span>
+}
+
+func LoadBinary(r io.Reader, c Container) error <span class="cov8" title="1">{ // O(n)
+        var t [1]byte
+        if _, err := io.ReadFull(r, t[:]); err != nil || t[0] != c.Type() </span><span class="cov8" title="1">{
+                return errBinaryType
+        }</span>
+
+        <span class="cov8" title="1">count, err := readNumber(r)
+        if err != nil </span><span class="cov8" title="1">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">tokens := make([]string, 0, count)
+        for i := uint32(0); i &lt; count; i++ </span><span class="cov8" title="1">{
+                length, err := readNumber(r)
+                if err != nil </span><span class="cov8" title="1">{
+                        return err
+                }</span>
+
+                <span class="cov8" title="1">value := make([]byte, length)
+                if _, err := io.ReadFull(r, value); err != nil </span><span class="cov8" title="1">{
+                        return errBinaryEOF
+                }</span>
+                <span class="cov8" title="1">tokens = append(tokens, EscapeValue(string(value)))</span>
+        }
+
+        <span class="cov8" title="1">c.Deserialize(strings.Join(tokens, " "))
+        return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package structures
+
+import (
+        "errors"
+        "strings"
+)
+
+var (
+        errDLEmpty    = errors.New("DoublyList: list is empty")
+        errDLNotFound = errors.New("DoublyList: element not found")
+        errDLNoBefore = errors.New("DoublyList: no element before target")
+        errDLNoAfter  = errors.New("DoublyList: no element after target")
+)
+
+// DoublyList — двусвязный список: каждый узел знает соседа слева и справа.
+type DoublyList struct {
+        head *DNode
+        tail *DNode
+        sz   int
+}
+
+func NewDoublyList(values ...string) *DoublyList <span class="cov8" title="1">{
+        l := &amp;DoublyList{}
+        for _, value := range values </span><span class="cov8" title="1">{
+                l.PushBack(value)
+        }</span>
+        <span class="cov8" title="1">return l</span>
+}
+
+func (l *DoublyList) findNode(value string) *DNode <span class="cov8" title="1">{ // O(n) - перебор
+        for cur := l.head; cur != nil; cur = cur.Next </span><span class="cov8" title="1">{
+                if cur.Value == value </span><span class="cov8" title="1">{
+                        return cur
+                }</span>
+        }
+        <span class="cov8" title="1">return nil</span>
+}
+
+// unlink вырезает любой узел за O(1); на нём построены все удаления.
+func (l *DoublyList) unlink(node *DNode) <span class="cov8" title="1">{ // O(1)
+        if node.Prev != nil </span><span class="cov8" title="1">{
+                node.Prev.Next = node.Next
+        }</span> else<span class="cov8" title="1"> {
+                l.head = node.Next
+        }</span>
+
+        <span class="cov8" title="1">if node.Next != nil </span><span class="cov8" title="1">{
+                node.Next.Prev = node.Prev
+        }</span> else<span class="cov8" title="1"> {
+                l.tail = node.Prev
+        }</span>
+
+        <span class="cov8" title="1">node.Prev = nil
+        node.Next = nil
+        l.sz--</span>
+}
+
+func (l *DoublyList) PushFront(value string) <span class="cov8" title="1">{ // O(1)
+        node := &amp;DNode{Value: value, Next: l.head}
+        if l.head != nil </span><span class="cov8" title="1">{
+                l.head.Prev = node
+        }</span> else<span class="cov8" title="1"> {
+                l.tail = node
+        }</span>
+        <span class="cov8" title="1">l.head = node
+        l.sz++</span>
+}
+
+func (l *DoublyList) PushBack(value string) <span class="cov8" title="1">{ // O(1)
+        node := &amp;DNode{Value: value, Prev: l.tail}
+        if l.tail != nil </span><span class="cov8" title="1">{
+                l.tail.Next = node
+        }</span> else<span class="cov8" title="1"> {
+                l.head = node
+        }</span>
+        <span class="cov8" title="1">l.tail = node
+        l.sz++</span>
+}
+
+func (l *DoublyList) InsertBefore(target, value string) error <span class="cov8" title="1">{ // O(n) - поиск, вставка O(1)
+        node := l.findNode(target)
+        if node == nil </span><span class="cov8" title="1">{
+                return errDLNotFound
+        }</span>
+
+        <span class="cov8" title="1">if node == l.head </span><span class="cov8" title="1">{
+                l.PushFront(value)
+                return nil
+        }</span>
+
+        <span class="cov8" title="1">newNode := &amp;DNode{Value: value, Prev: node.Prev, Next: node}
+        node.Prev.Next = newNode
+        node.Prev = newNode
+        l.sz++
+        return nil</span>
+}
+
+func (l *DoublyList) InsertAfter(target, value string) error <span class="cov8" title="1">{ // O(n) - поиск, вставка O(1)
+        node := l.findNode(target)
+        if node == nil </span><span class="cov8" title="1">{
+                return errDLNotFound
+        }</span>
+
+        <span class="cov8" title="1">if node == l.tail </span><span class="cov8" title="1">{
+                l.PushBack(value)
+                return nil
+        }</span>
+
+        <span class="cov8" title="1">newNode := &amp;DNode{Value: value, Prev: node, Next: node.Next}
+        node.Next.Prev = newNode
+        node.Next = newNode
+        l.sz++
+        return nil</span>
+}
+
+func (l *DoublyList) PopFront() error <span class="cov8" title="1">{ // O(1)
+        if l.head == nil </span><span class="cov8" title="1">{
+                return errDLEmpty
+        }</span>
+
+        <span class="cov8" title="1">l.unlink(l.head)
+        return nil</span>
+}
+
+func (l *DoublyList) PopBack() error <span class="cov8" title="1">{ // O(1) - есть prev
+        if l.tail == nil </span><span class="cov8" title="1">{
+                return errDLEmpty
+        }</span>
+
+        <span class="cov8" title="1">l.unlink(l.tail)
+        return nil</span>
+}
+
+func (l *DoublyList) RemoveBefore(target string) error <span class="cov8" title="1">{ // O(n) - поиск, удаление O(1)
+        node := l.findNode(target)
+        if node == nil </span><span class="cov8" title="1">{
+                return errDLNotFound
+        }</span>
+        <span class="cov8" title="1">if node.Prev == nil </span><span class="cov8" title="1">{
+                return errDLNoBefore
+        }</span>
+
+        <span class="cov8" title="1">l.unlink(node.Prev)
+        return nil</span>
+}
+
+func (l *DoublyList) RemoveAfter(target string) error <span class="cov8" title="1">{ // O(n) - поиск, удаление O(1)
+        node := l.findNode(target)
+        if node == nil </span><span class="cov8" title="1">{
+                return errDLNotFound
+        }</span>
+        <span class="cov8" title="1">if node.Next == nil </span><span class="cov8" title="1">{
+                return errDLNoAfter
+        }</span>
+
+        <span class="cov8" title="1">l.unlink(node.Next)
+        return nil</span>
+}
+
+func (l *DoublyList) RemoveValue(value string) error <span class="cov8" title="1">{ // O(n) - поиск, удаление O(1)
+        node := l.findNode(value)
+        if node == nil </span><span class="cov8" title="1">{
+                return errDLNotFound
+        }</span>
+
+        <span class="cov8" title="1">l.unlink(node)
+        return nil</span>
+}
+
+func (l *DoublyList) Front() (string, error) <span class="cov8" title="1">{ // O(1)
+        if l.head == nil </span><span class="cov8" title="1">{
+                return "", errDLEmpty
+        }</span>
+        <span class="cov8" title="1">return l.head.Value, nil</span>
+}
+
+func (l *DoublyList) Back() (string, error) <span class="cov8" title="1">{ // O(1)
+        if l.tail == nil </span><span class="cov8" title="1">{
+                return "", errDLEmpty
+        }</span>
+        <span class="cov8" title="1">return l.tail.Value, nil</span>
+}
+
+func (l *DoublyList) Find(value string) bool <span class="cov8" title="1">{ // O(n)
+        return l.findNode(value) != nil
+}</span>
+
+func (l *DoublyList) Size() int <span class="cov8" title="1">{ // O(1)
+        return l.sz
+}</span>
+
+func (l *DoublyList) Empty() bool <span class="cov8" title="1">{ // O(1)
+        return l.sz == 0
+}</span>
+
+func (l *DoublyList) Clear() <span class="cov8" title="1">{ // O(1) - узлы соберёт сборщик мусора
+        l.head = nil
+        l.tail = nil
+        l.sz = 0
+}</span>
+
+func (l *DoublyList) Type() byte <span class="cov8" title="1">{
+        return 'L'
+}</span>
+
+func (l *DoublyList) Serialize() string <span class="cov8" title="1">{ // O(n)
+        var b strings.Builder
+        for cur := l.head; cur != nil; cur = cur.Next </span><span class="cov8" title="1">{
+                b.WriteString(EscapeValue(cur.Value))
+                if cur.Next != nil </span><span class="cov8" title="1">{
+                        b.WriteByte(' ')
+                }</span>
+        }
+        <span class="cov8" title="1">return b.String()</span>
+}
+
+func (l *DoublyList) Deserialize(line string) <span class="cov8" title="1">{ // O(n)
+        l.Clear()
+        for _, token := range SplitFields(line) </span><span class="cov8" title="1">{
+                l.PushBack(UnescapeValue(token))
+        }</span>
+}
+
+func (l *DoublyList) String() string <span class="cov8" title="1">{ // O(n)
+        var b strings.Builder
+        b.WriteByte('[')
+        for cur := l.head; cur != nil; cur = cur.Next </span><span class="cov8" title="1">{
+                b.WriteString(cur.Value)
+                if cur.Next != nil </span><span class="cov8" title="1">{
+                        b.WriteString(", ")
+                }</span>
+        }
+        <span class="cov8" title="1">b.WriteByte(']')
+        return b.String()</span>
+}
+
+// ReverseString выводит список с хвоста, обычным циклом по Prev.
+func (l *DoublyList) ReverseString() string <span class="cov8" title="1">{ // O(n)
+        var b strings.Builder
+        b.WriteByte('[')
+        for cur := l.tail; cur != nil; cur = cur.Prev </span><span class="cov8" title="1">{
+                b.WriteString(cur.Value)
+                if cur.Prev != nil </span><span class="cov8" title="1">{
+                        b.WriteString(", ")
+                }</span>
+        }
+        <span class="cov8" title="1">b.WriteByte(']')
+        return b.String()</span>
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package structures
+
+import (
+        "errors"
+        "strings"
+)
+
+var (
+        errFLEmpty    = errors.New("ForwardList: list is empty")
+        errFLNotFound = errors.New("ForwardList: element not found")
+        errFLNoBefore = errors.New("ForwardList: no element before target")
+        errFLNoAfter  = errors.New("ForwardList: no element after target")
+)
+
+// ForwardList — односвязный список с указателями на голову и хвост.
+type ForwardList struct {
+        head *Node
+        tail *Node
+        sz   int
+}
+
+func NewForwardList(values ...string) *ForwardList <span class="cov8" title="1">{
+        l := &amp;ForwardList{}
+        for _, value := range values </span><span class="cov8" title="1">{
+                l.PushBack(value)
+        }</span>
+        <span class="cov8" title="1">return l</span>
+}
+
+func (l *ForwardList) findNode(value string) *Node <span class="cov8" title="1">{ // O(n) - перебор
+        for cur := l.head; cur != nil; cur = cur.Next </span><span class="cov8" title="1">{
+                if cur.Value == value </span><span class="cov8" title="1">{
+                        return cur
+                }</span>
+        }
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (l *ForwardList) PushFront(value string) <span class="cov8" title="1">{ // O(1)
+        l.head = &amp;Node{Value: value, Next: l.head}
+        if l.tail == nil </span><span class="cov8" title="1">{
+                l.tail = l.head
+        }</span>
+        <span class="cov8" title="1">l.sz++</span>
+}
+
+func (l *ForwardList) PushBack(value string) <span class="cov8" title="1">{ // O(1) - есть tail
+        node := &amp;Node{Value: value}
+        if l.tail == nil </span><span class="cov8" title="1">{
+                l.head = node
+                l.tail = node
+        }</span> else<span class="cov8" title="1"> {
+                l.tail.Next = node
+                l.tail = node
+        }</span>
+        <span class="cov8" title="1">l.sz++</span>
+}
+
+func (l *ForwardList) InsertBefore(target, value string) error <span class="cov8" title="1">{ // O(n) - поиск предыдущего
+        if l.head == nil </span><span class="cov8" title="1">{
+                return errFLNotFound
+        }</span>
+
+        <span class="cov8" title="1">if l.head.Value == target </span><span class="cov8" title="1">{
+                l.PushFront(value)
+                return nil
+        }</span>
+
+        <span class="cov8" title="1">prev := l.head
+        for prev.Next != nil &amp;&amp; prev.Next.Value != target </span><span class="cov8" title="1">{
+                prev = prev.Next
+        }</span>
+        <span class="cov8" title="1">if prev.Next == nil </span><span class="cov8" title="1">{
+                return errFLNotFound
+        }</span>
+
+        <span class="cov8" title="1">prev.Next = &amp;Node{Value: value, Next: prev.Next}
+        l.sz++
+        return nil</span>
+}
+
+func (l *ForwardList) InsertAfter(target, value string) error <span class="cov8" title="1">{ // O(n) - поиск, вставка O(1)
+        node := l.findNode(target)
+        if node == nil </span><span class="cov8" title="1">{
+                return errFLNotFound
+        }</span>
+
+        <span class="cov8" title="1">node.Next = &amp;Node{Value: value, Next: node.Next}
+        if node == l.tail </span><span class="cov8" title="1">{
+                l.tail = node.Next
+        }</span>
+        <span class="cov8" title="1">l.sz++
+        return nil</span>
+}
+
+func (l *ForwardList) PopFront() error <span class="cov8" title="1">{ // O(1)
+        if l.head == nil </span><span class="cov8" title="1">{
+                return errFLEmpty
+        }</span>
+
+        <span class="cov8" title="1">l.head = l.head.Next
+        if l.head == nil </span><span class="cov8" title="1">{
+                l.tail = nil
+        }</span>
+        <span class="cov8" title="1">l.sz--
+        return nil</span>
+}
+
+func (l *ForwardList) PopBack() error <span class="cov8" title="1">{ // O(n) - поиск предпоследнего
+        if l.head == nil </span><span class="cov8" title="1">{
+                return errFLEmpty
+        }</span>
+
+        <span class="cov8" title="1">if l.head == l.tail </span><span class="cov8" title="1">{
+                l.head = nil
+                l.tail = nil
+                l.sz--
+                return nil
+        }</span>
+
+        <span class="cov8" title="1">prev := l.head
+        for prev.Next != l.tail </span><span class="cov0" title="0">{
+                prev = prev.Next
+        }</span>
+        <span class="cov8" title="1">prev.Next = nil
+        l.tail = prev
+        l.sz--
+        return nil</span>
+}
+
+func (l *ForwardList) RemoveBefore(target string) error <span class="cov8" title="1">{ // O(n)
+        if l.head == nil || l.head.Value == target </span><span class="cov8" title="1">{
+                return errFLNoBefore
+        }</span>
+
+        <span class="cov8" title="1">if l.head.Next != nil &amp;&amp; l.head.Next.Value == target </span><span class="cov8" title="1">{
+                return l.PopFront()
+        }</span>
+
+        <span class="cov8" title="1">prev := l.head
+        for prev.Next != nil &amp;&amp; prev.Next.Next != nil &amp;&amp; prev.Next.Next.Value != target </span><span class="cov0" title="0">{
+                prev = prev.Next
+        }</span>
+        <span class="cov8" title="1">if prev.Next == nil || prev.Next.Next == nil </span><span class="cov8" title="1">{
+                return errFLNotFound
+        }</span>
+
+        <span class="cov8" title="1">prev.Next = prev.Next.Next
+        l.sz--
+        return nil</span>
+}
+
+func (l *ForwardList) RemoveAfter(target string) error <span class="cov8" title="1">{ // O(n) - поиск, удаление O(1)
+        node := l.findNode(target)
+        if node == nil </span><span class="cov8" title="1">{
+                return errFLNotFound
+        }</span>
+        <span class="cov8" title="1">if node.Next == nil </span><span class="cov8" title="1">{
+                return errFLNoAfter
+        }</span>
+
+        <span class="cov8" title="1">if node.Next == l.tail </span><span class="cov8" title="1">{
+                l.tail = node
+        }</span>
+        <span class="cov8" title="1">node.Next = node.Next.Next
+        l.sz--
+        return nil</span>
+}
+
+func (l *ForwardList) RemoveValue(value string) error <span class="cov8" title="1">{ // O(n)
+        if l.head == nil </span><span class="cov8" title="1">{
+                return errFLNotFound
+        }</span>
+
+        <span class="cov8" title="1">if l.head.Value == value </span><span class="cov8" title="1">{
+                return l.PopFront()
+        }</span>
+
+        <span class="cov8" title="1">prev := l.head
+        for prev.Next != nil &amp;&amp; prev.Next.Value != value </span><span class="cov0" title="0">{
+                prev = prev.Next
+        }</span>
+        <span class="cov8" title="1">if prev.Next == nil </span><span class="cov8" title="1">{
+                return errFLNotFound
+        }</span>
+
+        <span class="cov8" title="1">if prev.Next == l.tail </span><span class="cov8" title="1">{
+                l.tail = prev
+        }</span>
+        <span class="cov8" title="1">prev.Next = prev.Next.Next
+        l.sz--
+        return nil</span>
+}
+
+func (l *ForwardList) Front() (string, error) <span class="cov8" title="1">{ // O(1)
+        if l.head == nil </span><span class="cov8" title="1">{
+                return "", errFLEmpty
+        }</span>
+        <span class="cov8" title="1">return l.head.Value, nil</span>
+}
+
+func (l *ForwardList) Back() (string, error) <span class="cov8" title="1">{ // O(1)
+        if l.tail == nil </span><span class="cov8" title="1">{
+                return "", errFLEmpty
+        }</span>
+        <span class="cov8" title="1">return l.tail.Value, nil</span>
+}
+
+func (l *ForwardList) Find(value string) bool <span class="cov8" title="1">{ // O(n)
+        return l.findNode(value) != nil
+}</span>
+
+func (l *ForwardList) Size() int <span class="cov8" title="1">{ // O(1)
+        return l.sz
+}</span>
+
+func (l *ForwardList) Empty() bool <span class="cov8" title="1">{ // O(1)
+        return l.sz == 0
+}</span>
+
+func (l *ForwardList) Clear() <span class="cov8" title="1">{ // O(1) - узлы соберёт сборщик мусора
+        l.head = nil
+        l.tail = nil
+        l.sz = 0
+}</span>
+
+func (l *ForwardList) Type() byte <span class="cov8" title="1">{
+        return 'F'
+}</span>
+
+func (l *ForwardList) Serialize() string <span class="cov8" title="1">{ // O(n)
+        var b strings.Builder
+        for cur := l.head; cur != nil; cur = cur.Next </span><span class="cov8" title="1">{
+                b.WriteString(EscapeValue(cur.Value))
+                if cur.Next != nil </span><span class="cov8" title="1">{
+                        b.WriteByte(' ')
+                }</span>
+        }
+        <span class="cov8" title="1">return b.String()</span>
+}
+
+func (l *ForwardList) Deserialize(line string) <span class="cov8" title="1">{ // O(n)
+        l.Clear()
+        for _, token := range SplitFields(line) </span><span class="cov8" title="1">{
+                l.PushBack(UnescapeValue(token))
+        }</span>
+}
+
+func (l *ForwardList) String() string <span class="cov8" title="1">{ // O(n)
+        var b strings.Builder
+        b.WriteByte('[')
+        for cur := l.head; cur != nil; cur = cur.Next </span><span class="cov8" title="1">{
+                b.WriteString(cur.Value)
+                if cur.Next != nil </span><span class="cov8" title="1">{
+                        b.WriteString(", ")
+                }</span>
+        }
+        <span class="cov8" title="1">b.WriteByte(']')
+        return b.String()</span>
+}
+
+// ReverseString выводит список с хвоста. Ссылок назад нет, поэтому через рекурсию.
+func (l *ForwardList) ReverseString() string <span class="cov8" title="1">{ // O(n), рекурсия глубиной n
+        var b strings.Builder
+        b.WriteByte('[')
+        writeReverse(&amp;b, l.head)
+        b.WriteByte(']')
+        return b.String()
+}</span>
+
+func writeReverse(b *strings.Builder, node *Node) <span class="cov8" title="1">{ // O(n)
+        if node == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">writeReverse(b, node.Next)
+        if node.Next != nil </span><span class="cov8" title="1">{
+                b.WriteString(", ")
+        }</span>
+        <span class="cov8" title="1">b.WriteString(node.Value)</span>
+}
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package structures
+
+import "strings"
+
+const initialBuckets = 8
+
+// HashSet — множество строк на хеш-таблице с цепочками: каждая корзина — односвязный список.
+type HashSet struct {
+        buckets []ForwardList
+        sz      int
+}
+
+func NewHashSet(values ...string) *HashSet <span class="cov8" title="1">{
+        s := &amp;HashSet{buckets: make([]ForwardList, initialBuckets)}
+        for _, value := range values </span><span class="cov8" title="1">{
+                s.Add(value)
+        }</span>
+        <span class="cov8" title="1">return s</span>
+}
+
+func hashValue(value string) uint64 <span class="cov8" title="1">{ // FNV-1a, O(длины строки)
+        var h uint64 = 14695981039346656037
+        for i := 0; i &lt; len(value); i++ </span><span class="cov8" title="1">{
+                h ^= uint64(value[i])
+                h *= 1099511628211
+        }</span>
+        <span class="cov8" title="1">return h</span>
+}
+
+func (s *HashSet) bucketOf(value string) *ForwardList <span class="cov8" title="1">{ // O(1)
+        return &amp;s.buckets[hashValue(value)%uint64(len(s.buckets))]
+}</span>
+
+func (s *HashSet) rehash(newCount int) <span class="cov8" title="1">{ // O(n)
+        newBuckets := make([]ForwardList, newCount)
+        for i := range s.buckets </span><span class="cov8" title="1">{
+                for cur := s.buckets[i].head; cur != nil; cur = cur.Next </span><span class="cov8" title="1">{
+                        newBuckets[hashValue(cur.Value)%uint64(newCount)].PushFront(cur.Value)
+                }</span>
+        }
+        <span class="cov8" title="1">s.buckets = newBuckets</span>
+}
+
+func (s *HashSet) Add(value string) bool <span class="cov8" title="1">{ // O(1) в среднем
+        bucket := s.bucketOf(value)
+        if bucket.Find(value) </span><span class="cov8" title="1">{
+                return false
+        }</span>
+
+        <span class="cov8" title="1">bucket.PushFront(value)
+        s.sz++
+        if s.sz*4 &gt; len(s.buckets)*3 </span><span class="cov8" title="1">{
+                s.rehash(len(s.buckets) * 2)
+        }</span>
+        <span class="cov8" title="1">return true</span>
+}
+
+func (s *HashSet) Remove(value string) bool <span class="cov8" title="1">{ // O(1) в среднем
+        bucket := s.bucketOf(value)
+        if !bucket.Find(value) </span><span class="cov8" title="1">{
+                return false
+        }</span>
+
+        <span class="cov8" title="1">_ = bucket.RemoveValue(value)
+        s.sz--
+        return true</span>
+}
+
+func (s *HashSet) Contains(value string) bool <span class="cov8" title="1">{ // O(1) в среднем
+        return s.bucketOf(value).Find(value)
+}</span>
+
+// Copy — аналог конструктора копирования из C++.
+func (s *HashSet) Copy() *HashSet <span class="cov8" title="1">{ // O(n)
+        c := &amp;HashSet{buckets: make([]ForwardList, len(s.buckets)), sz: s.sz}
+        for i := range s.buckets </span><span class="cov8" title="1">{
+                for cur := s.buckets[i].head; cur != nil; cur = cur.Next </span><span class="cov8" title="1">{
+                        c.buckets[i].PushBack(cur.Value)
+                }</span>
+        }
+        <span class="cov8" title="1">return c</span>
+}
+
+func (s *HashSet) Size() int <span class="cov8" title="1">{ // O(1)
+        return s.sz
+}</span>
+
+func (s *HashSet) Empty() bool <span class="cov8" title="1">{ // O(1)
+        return s.sz == 0
+}</span>
+
+func (s *HashSet) Clear() <span class="cov8" title="1">{ // O(1) - старые корзины соберёт сборщик мусора
+        s.buckets = make([]ForwardList, initialBuckets)
+        s.sz = 0
+}</span>
+
+func (s *HashSet) Type() byte <span class="cov8" title="1">{
+        return 'H'
+}</span>
+
+func (s *HashSet) Serialize() string <span class="cov8" title="1">{ // O(n)
+        var b strings.Builder
+        for i := range s.buckets </span><span class="cov8" title="1">{
+                for cur := s.buckets[i].head; cur != nil; cur = cur.Next </span><span class="cov8" title="1">{
+                        if b.Len() &gt; 0 </span><span class="cov8" title="1">{
+                                b.WriteByte(' ')
+                        }</span>
+                        <span class="cov8" title="1">b.WriteString(EscapeValue(cur.Value))</span>
+                }
+        }
+        <span class="cov8" title="1">return b.String()</span>
+}
+
+func (s *HashSet) Deserialize(line string) <span class="cov8" title="1">{ // O(n)
+        s.Clear()
+        for _, token := range SplitFields(line) </span><span class="cov8" title="1">{
+                s.Add(UnescapeValue(token))
+        }</span>
+}
+
+func (s *HashSet) String() string <span class="cov8" title="1">{ // O(n)
+        var b strings.Builder
+        first := true
+        b.WriteByte('{')
+        for i := range s.buckets </span><span class="cov8" title="1">{
+                for cur := s.buckets[i].head; cur != nil; cur = cur.Next </span><span class="cov8" title="1">{
+                        if !first </span><span class="cov8" title="1">{
+                                b.WriteString(", ")
+                        }</span>
+                        <span class="cov8" title="1">b.WriteString(cur.Value)
+                        first = false</span>
+                }
+        }
+        <span class="cov8" title="1">b.WriteByte('}')
+        return b.String()</span>
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package structures
+
+// Probing — способ поиска следующей ячейки при коллизии.
+type Probing int
+
+const (
+        Linear Probing = iota
+        Double
+)
+
+type cellState byte
+
+const (
+        cellEmpty cellState = iota
+        cellBusy
+        cellDeleted
+)
+
+type cell[V any] struct {
+        key   string
+        value V
+        state cellState
+}
+
+// HashTable — хеш-таблица с открытой адресацией (линейное или двойное хеширование).
+type HashTable[V any] struct {
+        cells      []cell[V]
+        probing    Probing
+        maxLoad    float64
+        sz         int
+        used       int
+        probeCount int
+}
+
+func NewHashTable[V any](probing Probing, capacity int, maxLoad float64) *HashTable[V] <span class="cov8" title="1">{
+        return &amp;HashTable[V]{
+                cells:   make([]cell[V], nextPrime(capacity)),
+                probing: probing,
+                maxLoad: maxLoad,
+        }
+}</span>
+
+func hash1(key string) uint64 <span class="cov8" title="1">{ // FNV-1a, O(длины ключа)
+        var h uint64 = 14695981039346656037
+        for i := 0; i &lt; len(key); i++ </span><span class="cov8" title="1">{
+                h ^= uint64(key[i])
+                h *= 1099511628211
+        }</span>
+        <span class="cov8" title="1">return h</span>
+}
+
+func hash2(key string) uint64 <span class="cov8" title="1">{ // djb2, O(длины ключа)
+        var h uint64 = 5381
+        for i := 0; i &lt; len(key); i++ </span><span class="cov8" title="1">{
+                h = h*33 + uint64(key[i])
+        }</span>
+        <span class="cov8" title="1">return h</span>
+}
+
+func nextPrime(n int) int <span class="cov8" title="1">{
+        if n &lt; 3 </span><span class="cov8" title="1">{
+                return 3
+        }</span>
+
+        <span class="cov8" title="1">for ; ; n++ </span><span class="cov8" title="1">{
+                prime := n%2 != 0
+                for d := 3; prime &amp;&amp; d*d &lt;= n; d += 2 </span><span class="cov8" title="1">{
+                        prime = n%d != 0
+                }</span>
+                <span class="cov8" title="1">if prime </span><span class="cov8" title="1">{
+                        return n
+                }</span>
+        }
+}
+
+func (t *HashTable[V]) step(key string) int <span class="cov8" title="1">{ // O(1)
+        if t.probing == Linear </span><span class="cov8" title="1">{
+                return 1
+        }</span>
+        <span class="cov8" title="1">return 1 + int(hash2(key)%uint64(len(t.cells)-1))</span>
+}
+
+func (t *HashTable[V]) locate(key string) (int, bool) <span class="cov8" title="1">{ // O(1) в среднем
+        capacity := len(t.cells)
+        index := int(hash1(key) % uint64(capacity))
+        delta := t.step(key)
+        firstDeleted := capacity
+
+        for i := 0; i &lt; capacity; i++ </span><span class="cov8" title="1">{
+                t.probeCount++
+                c := &amp;t.cells[index]
+
+                if c.state == cellEmpty </span><span class="cov8" title="1">{
+                        if firstDeleted != capacity </span><span class="cov8" title="1">{
+                                return firstDeleted, false
+                        }</span>
+                        <span class="cov8" title="1">return index, false</span>
+                }
+                <span class="cov8" title="1">if c.state == cellBusy &amp;&amp; c.key == key </span><span class="cov8" title="1">{
+                        return index, true
+                }</span>
+                <span class="cov8" title="1">if c.state == cellDeleted &amp;&amp; firstDeleted == capacity </span><span class="cov8" title="1">{
+                        firstDeleted = index
+                }</span>
+
+                <span class="cov8" title="1">index = (index + delta) % capacity</span>
+        }
+
+        <span class="cov8" title="1">return firstDeleted, false</span>
+}
+
+func (t *HashTable[V]) resize(newCapacity int) <span class="cov8" title="1">{ // O(n)
+        old := t.cells
+        t.cells = make([]cell[V], nextPrime(newCapacity))
+        t.sz = 0
+        t.used = 0
+
+        for _, c := range old </span><span class="cov8" title="1">{
+                if c.state == cellBusy </span><span class="cov8" title="1">{
+                        t.Insert(c.key, c.value)
+                }</span>
+        }
+}
+
+func (t *HashTable[V]) Insert(key string, value V) bool <span class="cov8" title="1">{ // O(1) в среднем
+        if float64(t.used+1) &gt; float64(len(t.cells))*t.maxLoad </span><span class="cov8" title="1">{
+                t.resize(len(t.cells) * 2)
+        }</span>
+
+        <span class="cov8" title="1">index, found := t.locate(key)
+        c := &amp;t.cells[index]
+        if found </span><span class="cov8" title="1">{
+                c.value = value
+                return false
+        }</span>
+
+        <span class="cov8" title="1">if c.state == cellEmpty </span><span class="cov8" title="1">{
+                t.used++
+        }</span>
+        <span class="cov8" title="1">c.key = key
+        c.value = value
+        c.state = cellBusy
+        t.sz++
+        return true</span>
+}
+
+func (t *HashTable[V]) Find(key string) *V <span class="cov8" title="1">{ // O(1) в среднем
+        index, found := t.locate(key)
+        if !found </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+        <span class="cov8" title="1">return &amp;t.cells[index].value</span>
+}
+
+func (t *HashTable[V]) Remove(key string) bool <span class="cov8" title="1">{ // O(1) в среднем
+        index, found := t.locate(key)
+        if !found </span><span class="cov8" title="1">{
+                return false
+        }</span>
+
+        <span class="cov8" title="1">var zero V
+        t.cells[index].state = cellDeleted
+        t.cells[index].value = zero
+        t.sz--
+        return true</span>
+}
+
+func (t *HashTable[V]) Size() int <span class="cov8" title="1">{ // O(1)
+        return t.sz
+}</span>
+
+func (t *HashTable[V]) Capacity() int <span class="cov8" title="1">{ // O(1)
+        return len(t.cells)
+}</span>
+
+func (t *HashTable[V]) LoadFactor() float64 <span class="cov8" title="1">{ // O(1)
+        return float64(t.sz) / float64(len(t.cells))
+}</span>
+
+func (t *HashTable[V]) Probes() int <span class="cov8" title="1">{
+        return t.probeCount
+}</span>
+
+func (t *HashTable[V]) ResetProbes() <span class="cov8" title="1">{
+        t.probeCount = 0
+}</span>
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package structures
+
+import "errors"
+
+var errQueueEmpty = errors.New("Queue: queue is empty")
+
+// Queue хранит односвязный список: добавляем в хвост, забираем из головы.
+type Queue struct {
+        list ForwardList
+}
+
+func NewQueue(values ...string) *Queue <span class="cov8" title="1">{
+        q := &amp;Queue{}
+        for _, value := range values </span><span class="cov8" title="1">{
+                q.Push(value)
+        }</span>
+        <span class="cov8" title="1">return q</span>
+}
+
+func (q *Queue) Push(value string) <span class="cov8" title="1">{ // O(1)
+        q.list.PushBack(value)
+}</span>
+
+func (q *Queue) Pop() (string, error) <span class="cov8" title="1">{ // O(1)
+        if q.list.Empty() </span><span class="cov8" title="1">{
+                return "", errQueueEmpty
+        }</span>
+
+        <span class="cov8" title="1">value, _ := q.list.Front()
+        q.list.PopFront()
+        return value, nil</span>
+}
+
+func (q *Queue) Front() (string, error) <span class="cov8" title="1">{ // O(1)
+        if q.list.Empty() </span><span class="cov8" title="1">{
+                return "", errQueueEmpty
+        }</span>
+        <span class="cov8" title="1">return q.list.Front()</span>
+}
+
+func (q *Queue) Size() int <span class="cov8" title="1">{ // O(1)
+        return q.list.Size()
+}</span>
+
+func (q *Queue) Empty() bool <span class="cov8" title="1">{ // O(1)
+        return q.list.Empty()
+}</span>
+
+func (q *Queue) Clear() <span class="cov8" title="1">{ // O(1)
+        q.list.Clear()
+}</span>
+
+func (q *Queue) Type() byte <span class="cov8" title="1">{
+        return 'Q'
+}</span>
+
+func (q *Queue) Serialize() string <span class="cov8" title="1">{ // O(n)
+        return q.list.Serialize()
+}</span>
+
+func (q *Queue) Deserialize(line string) <span class="cov8" title="1">{ // O(n)
+        q.list.Deserialize(line)
+}</span>
+
+func (q *Queue) String() string <span class="cov8" title="1">{ // O(n)
+        return q.list.String()
+}</span>
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package structures
+
+import "strings"
+
+func EscapeValue(value string) string <span class="cov8" title="1">{
+        if value == "" </span><span class="cov8" title="1">{
+                return `\e`
+        }</span>
+
+        <span class="cov8" title="1">var b strings.Builder
+        for i := 0; i &lt; len(value); i++ </span><span class="cov8" title="1">{
+                switch c := value[i]; c </span>{
+                case ' ':<span class="cov8" title="1">
+                        b.WriteString(`\s`)</span>
+                case '\t':<span class="cov8" title="1">
+                        b.WriteString(`\t`)</span>
+                case '\n':<span class="cov8" title="1">
+                        b.WriteString(`\n`)</span>
+                case '\r':<span class="cov8" title="1">
+                        b.WriteString(`\r`)</span>
+                case '\\':<span class="cov8" title="1">
+                        b.WriteString(`\\`)</span>
+                default:<span class="cov8" title="1">
+                        b.WriteByte(c)</span>
+                }
+        }
+        <span class="cov8" title="1">return b.String()</span>
+}
+
+func UnescapeValue(token string) string <span class="cov8" title="1">{
+        if token == `\e` </span><span class="cov8" title="1">{
+                return ""
+        }</span>
+
+        <span class="cov8" title="1">var b strings.Builder
+        for i := 0; i &lt; len(token); i++ </span><span class="cov8" title="1">{
+                if token[i] != '\\' || i+1 == len(token) </span><span class="cov8" title="1">{
+                        b.WriteByte(token[i])
+                        continue</span>
+                }
+
+                <span class="cov8" title="1">i++
+                switch token[i] </span>{
+                case 's':<span class="cov8" title="1">
+                        b.WriteByte(' ')</span>
+                case 't':<span class="cov8" title="1">
+                        b.WriteByte('\t')</span>
+                case 'n':<span class="cov8" title="1">
+                        b.WriteByte('\n')</span>
+                case 'r':<span class="cov8" title="1">
+                        b.WriteByte('\r')</span>
+                default:<span class="cov8" title="1">
+                        b.WriteByte(token[i])</span>
+                }
+        }
+        <span class="cov8" title="1">return b.String()</span>
+}
+
+func IsSpace(c byte) bool <span class="cov8" title="1">{
+        return c == ' ' || c == '\t' || c == '\n' || c == '\v' || c == '\f' || c == '\r'
+}</span>
+
+// SplitFields делит строку по пробельным символам ASCII, как оператор &gt;&gt; в C++.
+func SplitFields(line string) []string <span class="cov8" title="1">{
+        return strings.FieldsFunc(line, func(r rune) bool </span><span class="cov8" title="1">{
+                return r &lt; 128 &amp;&amp; IsSpace(byte(r))
+        }</span>)
+}
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package structures
+
+import "errors"
+
+var errStackEmpty = errors.New("Stack: stack is empty")
+
+// Stack хранит односвязный список; вершина стека — голова списка.
+type Stack struct {
+        list ForwardList
+}
+
+func NewStack(values ...string) *Stack <span class="cov8" title="1">{
+        s := &amp;Stack{}
+        for _, value := range values </span><span class="cov8" title="1">{
+                s.Push(value)
+        }</span>
+        <span class="cov8" title="1">return s</span>
+}
+
+func (s *Stack) Push(value string) <span class="cov8" title="1">{ // O(1)
+        s.list.PushFront(value)
+}</span>
+
+func (s *Stack) Pop() (string, error) <span class="cov8" title="1">{ // O(1)
+        if s.list.Empty() </span><span class="cov8" title="1">{
+                return "", errStackEmpty
+        }</span>
+
+        <span class="cov8" title="1">value, _ := s.list.Front()
+        s.list.PopFront()
+        return value, nil</span>
+}
+
+func (s *Stack) Top() (string, error) <span class="cov8" title="1">{ // O(1)
+        if s.list.Empty() </span><span class="cov8" title="1">{
+                return "", errStackEmpty
+        }</span>
+        <span class="cov8" title="1">return s.list.Front()</span>
+}
+
+func (s *Stack) Size() int <span class="cov8" title="1">{ // O(1)
+        return s.list.Size()
+}</span>
+
+func (s *Stack) Empty() bool <span class="cov8" title="1">{ // O(1)
+        return s.list.Empty()
+}</span>
+
+func (s *Stack) Clear() <span class="cov8" title="1">{ // O(1)
+        s.list.Clear()
+}</span>
+
+func (s *Stack) Type() byte <span class="cov8" title="1">{
+        return 'S'
+}</span>
+
+func (s *Stack) Serialize() string <span class="cov8" title="1">{ // O(n)
+        return s.list.Serialize()
+}</span>
+
+func (s *Stack) Deserialize(line string) <span class="cov8" title="1">{ // O(n)
+        s.list.Deserialize(line)
+}</span>
+
+func (s *Stack) String() string <span class="cov8" title="1">{ // O(n)
+        return s.list.String()
+}</span>
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
